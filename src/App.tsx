@@ -1,37 +1,43 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import {
   ArrowUpLeft,
   ArrowUpRight,
-  Box,
   Check,
   Copy,
-  Cpu,
   FileText,
-  Grid3X3,
   Languages,
   Mail,
   MapPin,
   MessageSquare,
   Moon,
-  Move3D,
   Sun,
-  X,
 } from 'lucide-react';
 import { AudienceKey, Lang, portfolioData } from './data/portfolio';
-import { ArchitecturalScene3D, SceneMode } from './components/ArchitecturalScene3D';
-import { CinematicPreloader } from './components/CinematicPreloader';
+import { AmbientWebGLBackdrop } from './components/AmbientWebGLBackdrop';
 import { FloatingDock } from './components/FloatingDock';
 import { ProjectShowcase } from './components/ProjectShowcase';
 import { SpotlightSurface } from './components/SpotlightSurface';
 import { TiltCard3D } from './components/TiltCard3D';
 import { VideoReelCarousel } from './components/VideoReelCarousel';
 
+const HERO_ROLES = {
+  ar: [
+    'طالب هندسة مدني — جامعة الدلتا',
+    'بناء مشاريع وأنظمة بالذكاء الاصطناعي',
+    'صانع محتوى تعليمي وتقني',
+  ],
+  en: [
+    'Civil Engineering Student — Delta University',
+    'AI Systems & Practical Web Builder',
+    'Technical & Educational Content Creator',
+  ],
+};
+
 export default function App() {
   const [lang, setLang] = useState<Lang>('ar');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [sceneMode, setSceneMode] = useState<SceneMode>('monolith');
-  const [showBanner, setShowBanner] = useState(true);
+  const [roleIdx, setRoleIdx] = useState(0);
   const [audience, setAudience] = useState<AudienceKey>('companies');
   const [contactTrack, setContactTrack] = useState<string>('freelance');
   const [senderName, setSenderName] = useState('');
@@ -54,6 +60,13 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setRoleIdx((prev) => (prev + 1) % HERO_ROLES.ar.length);
+    }, 3000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const activeAudienceTab = useMemo(
     () =>
       portfolioData.audienceLenses.tabs.find((t) => t.key === audience) ??
@@ -62,12 +75,6 @@ export default function App() {
   );
 
   const DirectionalArrow = lang === 'ar' ? ArrowUpLeft : ArrowUpRight;
-
-  const sceneModes: { key: SceneMode; label: { ar: string; en: string }; icon: typeof Box }[] = [
-    { key: 'monolith', label: { ar: 'الهيكل 3D', en: 'Monolith' }, icon: Box },
-    { key: 'blueprint', label: { ar: 'مخطط CAD', en: 'CAD Grid' }, icon: Grid3X3 },
-    { key: 'neural', label: { ar: 'تفكيك AI', en: 'AI Core' }, icon: Cpu },
-  ];
 
   const selectedTrackLabel = useMemo(() => {
     const found = portfolioData.contactSection.tracks.find(
@@ -119,8 +126,6 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <CinematicPreloader lang={lang} />
-
       {/* Scroll Progress Hairline */}
       <motion.div
         style={{ scaleX, transformOrigin: lang === 'ar' ? '100% 50%' : '0% 50%' }}
@@ -128,29 +133,12 @@ export default function App() {
         aria-hidden="true"
       />
 
-      {/* Dismissible Sample Preview Notice */}
-      {showBanner && (
-        <div className="border-b border-[var(--border)] bg-[var(--bg-elevated)]/90 px-4 py-2 text-xs text-[var(--ink-secondary)]">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-2 lg:px-6">
-            <p className="leading-relaxed">{portfolioData.previewBanner[lang]}</p>
-            <button
-              type="button"
-              onClick={() => setShowBanner(false)}
-              aria-label={lang === 'ar' ? 'إخفاء التنبيه' : 'Dismiss notice'}
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--ink-muted)] transition-colors hover:bg-[var(--border)] hover:text-[var(--ink)]"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Architectural Glass Header */}
+      {/* Clean Glass Header */}
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-6 lg:px-10">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:h-18 lg:px-10">
           <a
             href="#top"
-            className="flex items-center gap-3 text-[var(--ink)] transition-opacity hover:opacity-80"
+            className="flex items-center gap-3 text-[var(--ink)] transition-opacity hover:opacity-85"
           >
             <svg
               width="34"
@@ -165,34 +153,34 @@ export default function App() {
                 y="1"
                 width="34"
                 height="34"
-                rx="8"
+                rx="9"
                 stroke="currentColor"
                 strokeWidth="1.5"
               />
               <path
                 d="M9 25V11L15 19L21 11V25"
                 stroke="currentColor"
-                strokeWidth="1.75"
+                strokeWidth="1.8"
                 strokeLinecap="square"
                 strokeLinejoin="miter"
               />
               <path
                 d="M27 14V25H23"
                 stroke="var(--accent)"
-                strokeWidth="1.75"
+                strokeWidth="1.8"
                 strokeLinecap="square"
               />
               <circle cx="27" cy="10.5" r="1.5" fill="var(--accent-2)" />
             </svg>
             <div className="leading-tight">
-              <span className="block text-sm font-bold tracking-tight">
+              <span className="block text-sm font-bold">
                 {portfolioData.profile.name[lang]}
               </span>
               <span
                 dir="ltr"
                 className="font-mono-measure block text-[11px] text-[var(--ink-muted)]"
               >
-                CIVIL · AI · 3D
+                CIVIL · AI
               </span>
             </div>
           </a>
@@ -222,7 +210,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'))}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] px-3.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)] sm:h-10"
             >
               <Languages className="h-3.5 w-3.5 text-[var(--accent)]" />
               <span>{lang === 'ar' ? 'English' : 'العربية'}</span>
@@ -240,7 +228,7 @@ export default function App() {
                   ? 'الوضع الداكن'
                   : 'Switch to dark mode'
               }
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--ink)] transition-colors hover:border-[var(--accent)] sm:h-10 sm:w-10"
             >
               {theme === 'dark' ? (
                 <Sun className="h-4 w-4 text-[var(--accent-2)]" />
@@ -253,46 +241,133 @@ export default function App() {
       </header>
 
       <main>
-        {/* FIRST VIEWPORT — INTERACTIVE 3D WEBGL ARCHITECTURAL MONUMENT HERO */}
-        <section className="relative overflow-hidden pb-16 pt-10 sm:pt-16 lg:pb-24 lg:pt-20">
-          <div className="mx-auto max-w-7xl px-6 lg:px-10">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.08fr_1fr] lg:gap-12">
-              {/* Left/Start Editorial Column */}
+        {/* PERSONAL HERO — SEAMLESS FULL-BLEED 3D WEBGL WAVE BEHIND PORTRAIT & IDENTITY */}
+        <section className="relative overflow-hidden pb-20 pt-8 sm:pb-28 sm:pt-16 lg:pb-32 lg:pt-20">
+          {/* Full-bleed seamless Three.js 3D architectural wave horizon */}
+          <AmbientWebGLBackdrop theme={theme} />
+
+          {/* Soft bottom gradient fade into next section */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[var(--bg)] to-transparent"
+          />
+
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.2fr_0.85fr] lg:gap-14">
+              {/* Personal Portrait — THE STAR OF THE HERO */}
               <motion.div
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                className="order-1 mx-auto w-full max-w-[290px] sm:max-w-[380px] lg:order-2 lg:max-w-[430px]"
+              >
+                <div className="relative">
+                  {/* Soft ambient halo behind portrait */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -inset-4 rounded-[2.5rem] opacity-70 blur-3xl"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 50% 35%, rgba(59,130,246,0.34), transparent 68%)',
+                    }}
+                  />
+
+                  <TiltCard3D
+                    maxTilt={5}
+                    className="relative overflow-hidden rounded-[2rem] border border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 p-2.5 shadow-[var(--shadow-plate)] backdrop-blur-md"
+                  >
+                    <div className="relative z-10 aspect-[1/1] w-full overflow-hidden rounded-[1.5rem] bg-[var(--bg-plate)] sm:aspect-[4/5]">
+                      <img
+                        src={portfolioData.profile.portrait}
+                        alt={portfolioData.profile.name[lang]}
+                        className="h-full w-full object-cover object-[50%_28%]"
+                      />
+                      {/* Bottom cinematic fade & live badge */}
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 text-white">
+                        <div className="flex items-center justify-between gap-3">
+                          <div>
+                            <span className="block text-base font-bold">
+                              {portfolioData.profile.name[lang]}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-white/80">
+                              {lang === 'ar'
+                                ? 'أولى مدني · جامعة الدلتا'
+                                : 'Year 1 Civil · Delta Univ.'}
+                            </span>
+                          </div>
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/50 px-2.5 py-1 text-[11px] backdrop-blur-md">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                            <span>{lang === 'ar' ? 'متاح' : 'Open'}</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </TiltCard3D>
+                </div>
+              </motion.div>
+
+              {/* Personal Name, Rotating Role, Bio & Direct Actions */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
                 className="order-2 flex flex-col lg:order-1"
               >
                 <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[var(--ink-secondary)]">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 px-3.5 py-1.5 backdrop-blur-md">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/85 px-3.5 py-1.5 backdrop-blur-md">
                     <span className="relative flex h-2 w-2">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                       <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                     </span>
                     <span>{portfolioData.profile.availability[lang]}</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-[var(--ink-muted)]">
-                    <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" />
+                </div>
+
+                {/* Big Personal Name — crisp Arabic line-height & zero negative tracking */}
+                <h1
+                  className={`mt-6 font-black text-[var(--ink)] ${
+                    lang === 'ar'
+                      ? 'text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.28] tracking-normal'
+                      : 'text-[clamp(2.6rem,5.8vw,4.8rem)] leading-[1.08] tracking-[-0.03em]'
+                  }`}
+                >
+                  {portfolioData.profile.name[lang]}
+                </h1>
+
+                {/* Animated Rotating Role Line */}
+                <div className="mt-3 min-h-[2.25rem] overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.p
+                      key={`${lang}-${roleIdx}`}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -12 }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      className="text-lg font-bold leading-relaxed text-[var(--accent-2)] sm:text-2xl"
+                    >
+                      {HERO_ROLES[lang][roleIdx]}
+                    </motion.p>
+                  </AnimatePresence>
+                </div>
+
+                {/* Clear Human Bio */}
+                <p className="mt-5 max-w-[58ch] text-base leading-[1.9] text-[var(--ink-secondary)] sm:text-lg">
+                  {portfolioData.profile.subheadline[lang]}
+                </p>
+
+                {/* Location metadata */}
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--ink-muted)] sm:text-sm">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-4 w-4 text-[var(--accent)]" />
                     <span>{portfolioData.profile.location[lang]}</span>
                   </span>
                 </div>
 
-                <h1
-                  className="mt-7 text-[clamp(2.2rem,4.7vw,4.35rem)] font-extrabold leading-[1.1] tracking-[-0.035em] text-[var(--ink)]"
-                  style={{ textWrap: 'balance' }}
-                >
-                  {portfolioData.profile.headline[lang]}
-                </h1>
-
-                <p className="mt-6 max-w-[58ch] text-base leading-[1.85] text-[var(--ink-secondary)] sm:text-lg">
-                  {portfolioData.profile.subheadline[lang]}
-                </p>
-
-                <div className="mt-9 flex flex-wrap items-center gap-3.5">
+                {/* Primary & Secondary CTAs */}
+                <div className="mt-8 flex flex-wrap items-center gap-3">
                   <a
                     href="#works"
-                    className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-[var(--accent)] px-7 text-sm font-bold text-[var(--accent-ink)] shadow-[0_0_32px_rgba(79,139,255,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_44px_rgba(79,139,255,0.55)] active:translate-y-0"
+                    className="group inline-flex h-12 items-center gap-2 rounded-full bg-[var(--accent)] px-7 text-sm font-bold text-[var(--accent-ink)] shadow-[0_0_28px_rgba(59,130,246,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_40px_rgba(59,130,246,0.55)]"
                   >
                     <span>{portfolioData.heroActions.primary[lang]}</span>
                     <DirectionalArrow className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
@@ -300,154 +375,54 @@ export default function App() {
 
                   <a
                     href="#contact"
-                    className="inline-flex h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
+                    className="inline-flex h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 px-6 text-sm font-semibold text-[var(--ink)] backdrop-blur-md transition-colors hover:border-[var(--accent)]"
                   >
                     <span>{portfolioData.heroActions.secondary[lang]}</span>
                   </a>
 
                   <a
                     href={portfolioData.profile.cvUrl}
-                    className="inline-flex h-12 items-center gap-2 rounded-full px-4 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
+                    className="inline-flex h-12 items-center gap-2 rounded-full border border-[var(--border)] bg-transparent px-5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                   >
-                    <FileText className="h-4 w-4" />
+                    <FileText className="h-4 w-4 text-[var(--accent)]" />
                     <span>{portfolioData.heroActions.cv[lang]}</span>
                   </a>
                 </div>
 
-                {/* Architectural Telemetry Bar */}
-                <div className="mt-11 grid grid-cols-2 gap-5 border-t border-[var(--border)] pt-6 sm:grid-cols-3">
-                  <div>
-                    <span className="block text-xs text-[var(--ink-muted)]">
-                      {lang === 'ar' ? 'الجامعة والتخصص' : 'Discipline'}
-                    </span>
-                    <span className="mt-1 block text-sm font-semibold text-[var(--ink)]">
-                      {lang === 'ar' ? 'أولى مدني — جامعة الدلتا' : 'Year 1 Civil · Delta Univ.'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="block text-xs text-[var(--ink-muted)]">
-                      {lang === 'ar' ? 'مجال التنفيذ' : 'Focus'}
-                    </span>
-                    <span className="mt-1 block text-sm font-semibold text-[var(--ink)]">
-                      {lang === 'ar' ? 'مشاريع وأتمتة بالـ AI' : 'Applied AI & Web Systems'}
-                    </span>
-                  </div>
-                  <div className="col-span-2 sm:col-span-1">
-                    <span className="block text-xs text-[var(--ink-muted)]">
-                      {lang === 'ar' ? 'الإحداثيات' : 'Coordinates'}
-                    </span>
-                    <span
-                      dir="ltr"
-                      className="font-mono-measure mt-1 inline-block whitespace-nowrap text-xs font-medium text-[var(--ink)] sm:text-[13px]"
+                {/* Direct Social Links Row right in Hero */}
+                <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border)] pt-6">
+                  {portfolioData.profile.socials.map((soc) => (
+                    <a
+                      key={soc.label}
+                      href={soc.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-2)]"
                     >
-                      {portfolioData.profile.coordinates}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Right/End Real-Time 3D WebGL Interactive Monument Stage */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="order-1 lg:order-2"
-              >
-                <div className="relative h-[380px] w-full overflow-hidden rounded-[2rem] border border-[var(--border-strong)] bg-[var(--bg-elevated)]/80 shadow-[var(--shadow-plate)] backdrop-blur-sm sm:h-[480px] lg:h-[560px]">
-                  {/* Ambient radial stage depth glow */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 50% 45%, rgba(79,139,255,0.18), transparent 62%), radial-gradient(circle at 25% 80%, rgba(226,168,107,0.12), transparent 52%)',
-                    }}
-                  />
-
-                  {/* Architectural HUD corner brackets */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute start-4 top-4 z-10 h-5 w-5 border-s-2 border-t-2 border-[var(--accent)]/60"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute end-4 top-4 z-10 h-5 w-5 border-e-2 border-t-2 border-[var(--accent)]/60"
-                  />
-
-                  {/* Top Live 3D Telemetry Bar */}
-                  <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-center justify-between gap-2 sm:inset-x-5 sm:top-5">
-                    <span
-                      dir="ltr"
-                      className="font-mono-measure inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--bg)]/75 px-2.5 py-1 text-[10px] text-[var(--ink-secondary)] backdrop-blur-md sm:px-3 sm:text-[11px]"
-                    >
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                      LIVE WEBGL · 3D
-                    </span>
-
-                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--bg)]/75 px-2.5 py-1 text-[10px] text-[var(--ink-secondary)] backdrop-blur-md sm:px-3 sm:text-[11px]">
-                      <Move3D className="h-3.5 w-3.5 shrink-0 text-[var(--accent-2)]" />
-                      <span>{lang === 'ar' ? 'اسحب للتدوير' : 'Drag to orbit'}</span>
-                    </span>
-                  </div>
-
-                  {/* Interactive Three.js WebGL Canvas */}
-                  <ArchitecturalScene3D
-                    mode={sceneMode}
-                    theme={theme}
-                    ariaLabel={
-                      lang === 'ar'
-                        ? 'مجسم ثلاثي الأبعاد تفاعلي يجمع بين هيكل معماري ونواة ذكاء اصطناعي — اسحب للتدوير'
-                        : 'Interactive 3D architectural monument and AI neural core — drag to rotate'
-                    }
-                  />
-
-                  {/* Bottom Interactive 3D Mode Switcher HUD */}
-                  <div className="absolute inset-x-3 bottom-4 z-10 flex justify-center sm:inset-x-4">
-                    <div
-                      role="tablist"
-                      aria-label={lang === 'ar' ? 'أوضاع العرض ثلاثي الأبعاد' : '3D view modes'}
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/85 p-1 shadow-xl backdrop-blur-xl sm:p-1.5"
-                    >
-                      {sceneModes.map((m) => {
-                        const Icon = m.icon;
-                        const active = sceneMode === m.key;
-                        return (
-                          <button
-                            key={m.key}
-                            type="button"
-                            role="tab"
-                            aria-selected={active}
-                            onClick={() => setSceneMode(m.key)}
-                            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all sm:px-3.5 sm:py-2 sm:text-xs ${
-                              active
-                                ? 'bg-[var(--accent)] text-[var(--accent-ink)] shadow-sm'
-                                : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                            }`}
-                          >
-                            <Icon className="h-3.5 w-3.5 shrink-0" />
-                            <span>{m.label[lang]}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                      <span>{soc.label}</span>
+                      <DirectionalArrow className="h-3.5 w-3.5" />
+                    </a>
+                  ))}
                 </div>
               </motion.div>
             </div>
           </div>
         </section>
 
-        {/* SPATIAL BENTO IDENTITY + AUDIENCE LENS SWITCHER */}
+        {/* AUDIENCE VALUE SWITCHER — COMPANIES / FREELANCE CLIENTS / EDUCATIONAL COMMUNITY */}
         <section
-          className="border-t border-[var(--border)] bg-[var(--bg-elevated)]/45 py-20 sm:py-28"
+          className="border-t border-[var(--border)] bg-[var(--bg-elevated)]/45 py-20 sm:py-24"
           aria-labelledby="audience-heading"
         >
-          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <h2
                 id="audience-heading"
-                className="text-3xl font-extrabold tracking-tight sm:text-4xl"
-                style={{ textWrap: 'balance' }}
+                className={`font-extrabold ${
+                  lang === 'ar'
+                    ? 'text-2xl leading-[1.4] sm:text-4xl'
+                    : 'text-2xl tracking-tight sm:text-4xl'
+                }`}
               >
                 {portfolioData.audienceLenses.heading[lang]}
               </h2>
@@ -468,7 +443,7 @@ export default function App() {
                       onClick={() => setAudience(tab.key)}
                       className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
                         selected
-                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] shadow-[0_0_24px_rgba(79,139,255,0.3)]'
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] shadow-[0_0_24px_rgba(59,130,246,0.3)]'
                           : 'border-[var(--border)] bg-[var(--bg)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
                       }`}
                     >
@@ -479,116 +454,89 @@ export default function App() {
               </div>
             </div>
 
-            {/* Asymmetric 12-Col Spatial Bento Grid: Portrait Plate + Active Audience Panel */}
-            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <TiltCard3D
-                maxTilt={5}
-                className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--bg)] p-3 lg:col-span-4"
+            <SpotlightSurface className="mt-9 rounded-3xl border border-[var(--border)] bg-[var(--bg)] p-6 sm:p-10">
+              <motion.div
+                key={`${audience}-${lang}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center"
               >
-                <div className="relative z-10 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[var(--bg-plate)]">
-                  <img
-                    src={portfolioData.profile.portrait}
-                    alt={portfolioData.profile.name[lang]}
-                    className="h-full w-full object-cover object-top"
-                  />
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-5 text-white">
-                    <span className="block text-base font-bold">
-                      {portfolioData.profile.name[lang]}
-                    </span>
-                    <span className="mt-0.5 block text-xs text-white/75">
-                      {lang === 'ar'
-                        ? 'هندسة مدني — جامعة الدلتا'
-                        : 'Civil Engineering · Delta University'}
-                    </span>
-                  </div>
-                </div>
-              </TiltCard3D>
-
-              <SpotlightSurface className="flex flex-col justify-between rounded-3xl border border-[var(--border)] bg-[var(--bg)] p-7 sm:p-10 lg:col-span-8">
-                <motion.div
-                  key={`${audience}-${lang}`}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  className="relative z-10 flex h-full flex-col justify-between gap-8"
-                >
-                  <div>
-                    <h3 className="text-2xl font-extrabold leading-snug text-[var(--ink)] sm:text-3xl">
-                      {activeAudienceTab.title[lang]}
-                    </h3>
-                    <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--ink-secondary)]">
-                      {activeAudienceTab.body[lang]}
-                    </p>
-                  </div>
-
-                  <ul className="grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-6 sm:grid-cols-3">
-                    {activeAudienceTab.highlights[lang].map((point) => (
-                      <li
-                        key={point}
-                        className="flex items-start gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/70 p-4 text-sm leading-relaxed text-[var(--ink)]"
-                      >
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="flex items-center justify-between border-t border-[var(--border)] pt-5">
+                <div>
+                  <h3 className="text-xl font-extrabold leading-[1.45] text-[var(--ink)] sm:text-3xl">
+                    {activeAudienceTab.title[lang]}
+                  </h3>
+                  <p className="mt-4 max-w-[60ch] text-base leading-[1.85] text-[var(--ink-secondary)]">
+                    {activeAudienceTab.body[lang]}
+                  </p>
+                  <div className="mt-6">
                     <a
                       href={audience === 'community' ? '#reels' : '#contact'}
                       onClick={() => {
                         if (audience === 'companies') setContactTrack('hiring');
                         if (audience === 'clients') setContactTrack('freelance');
                       }}
-                      className="inline-flex items-center gap-2 text-sm font-bold text-[var(--accent)] transition-opacity hover:opacity-85"
+                      className="inline-flex items-center gap-2 text-sm font-bold text-[var(--accent-2)] transition-opacity hover:opacity-85"
                     >
                       <span>{activeAudienceTab.cta[lang]}</span>
                       <DirectionalArrow className="h-4 w-4" />
                     </a>
-                    <span dir="ltr" className="font-mono-measure text-xs text-[var(--ink-muted)]">
-                      {audience.toUpperCase()}
-                    </span>
                   </div>
-                </motion.div>
-              </SpotlightSurface>
-            </div>
+                </div>
+
+                <ul className="space-y-3.5">
+                  {activeAudienceTab.highlights[lang].map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)]/80 p-4 text-sm leading-relaxed text-[var(--ink)] sm:text-base"
+                    >
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-[var(--accent)]" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </SpotlightSurface>
           </div>
         </section>
 
-        {/* SELECTED WORKS MONOGRAPH (3D TILT CARDS + CASE STUDY MODAL) */}
+        {/* SELECTED WORKS (3D TILT CARDS + CASE STUDY MODAL) */}
         <ProjectShowcase lang={lang} />
 
-        {/* INTERACTIVE VIDEO REELS (UPGRADED 0XWO1VREEN MECHANICS + CINEMA LIGHTBOX) */}
+        {/* INTERACTIVE VIDEO REELS (SMOOTH HOVER-TO-PLAY + EDGE SCROLL + CINEMA LIGHTBOX) */}
         <VideoReelCarousel lang={lang} />
 
-        {/* CAPABILITIES & ARCHITECTURAL LEDGER */}
+        {/* CAPABILITIES & AI STACK */}
         <section
           id="capabilities"
-          className="border-t border-[var(--border)] py-24 sm:py-32"
+          className="border-t border-[var(--border)] py-24 sm:py-28"
           aria-labelledby="capabilities-heading"
         >
-          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
             <div className="max-w-2xl">
               <h2
                 id="capabilities-heading"
-                className="text-3xl font-extrabold tracking-tight sm:text-5xl"
-                style={{ textWrap: 'balance' }}
+                className={`font-extrabold ${
+                  lang === 'ar'
+                    ? 'text-3xl leading-[1.35] sm:text-5xl'
+                    : 'text-3xl tracking-tight sm:text-5xl'
+                }`}
               >
                 {portfolioData.capabilitiesSection.heading[lang]}
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+              <p className="mt-4 text-base leading-[1.85] text-[var(--ink-secondary)] sm:text-lg">
                 {portfolioData.capabilitiesSection.subtitle[lang]}
               </p>
             </div>
 
-            <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
               {portfolioData.capabilities.map((group) => (
                 <SpotlightSurface
                   key={group.id}
-                  className="flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)]/80 p-7 sm:p-9"
+                  className="flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)]/80 p-6 sm:p-9"
                 >
                   <div className="relative z-10">
-                    <h3 className="text-xl font-extrabold text-[var(--ink)] sm:text-2xl">
+                    <h3 className="text-xl font-extrabold leading-snug text-[var(--ink)] sm:text-2xl">
                       {group.title[lang]}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
@@ -599,19 +547,19 @@ export default function App() {
                       {group.items.map((item) => (
                         <div
                           key={item.name.en}
-                          className="group flex items-start justify-between gap-4 py-5 transition-colors"
+                          className="group flex items-start justify-between gap-4 py-5"
                         >
                           <div>
-                            <h4 className="text-base font-semibold text-[var(--ink)]">
+                            <h4 className="text-base font-bold text-[var(--ink)]">
                               {item.name[lang]}
                             </h4>
-                            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                            <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
                               {item.detail[lang]}
                             </p>
                           </div>
                           <span
                             dir="ltr"
-                            className="font-mono-measure shrink-0 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] text-[var(--ink-muted)] transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent)]"
+                            className="font-mono-measure shrink-0 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] text-[var(--ink-muted)] transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent-2)]"
                           >
                             {item.tag}
                           </span>
@@ -624,7 +572,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* Kinetic Architectural Ticker */}
+          {/* Kinetic Ticker */}
           <div
             dir="ltr"
             className="marquee-shell mt-16 overflow-hidden border-y border-[var(--border)] bg-[var(--bg-elevated)]/65 py-4"
@@ -635,7 +583,7 @@ export default function App() {
                 (tool, i) => (
                   <span
                     key={`${tool}-${i}`}
-                    className="flex items-center gap-8 whitespace-nowrap text-sm font-medium tracking-wide text-[var(--ink-secondary)]"
+                    className="flex items-center gap-8 whitespace-nowrap text-sm font-medium text-[var(--ink-secondary)]"
                   >
                     <span>{tool}</span>
                     <span
@@ -649,16 +597,20 @@ export default function App() {
           </div>
         </section>
 
-        {/* ACADEMIC & PRACTICAL TIMELINE */}
+        {/* TIMELINE */}
         <section
           id="journey"
-          className="border-t border-[var(--border)] py-24 sm:py-28"
+          className="border-t border-[var(--border)] py-20 sm:py-28"
           aria-labelledby="journey-heading"
         >
-          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
             <h2
               id="journey-heading"
-              className="text-3xl font-extrabold tracking-tight sm:text-5xl"
+              className={`font-extrabold ${
+                lang === 'ar'
+                  ? 'text-3xl leading-[1.35] sm:text-5xl'
+                  : 'text-3xl tracking-tight sm:text-5xl'
+              }`}
             >
               {portfolioData.journeySection.heading[lang]}
             </h2>
@@ -667,23 +619,23 @@ export default function App() {
               {portfolioData.milestones.map((m) => (
                 <div
                   key={m.title.en}
-                  className="grid grid-cols-1 gap-4 py-8 md:grid-cols-[200px_1fr_1.3fr] md:items-baseline md:gap-8"
+                  className="grid grid-cols-1 gap-4 py-8 md:grid-cols-[180px_1fr_1.3fr] md:items-baseline md:gap-8"
                 >
                   <span
                     dir="ltr"
-                    className="font-mono-measure inline-block text-xs font-semibold text-[var(--accent)]"
+                    className="font-mono-measure inline-block text-xs font-semibold text-[var(--accent-2)]"
                   >
                     {m.period}
                   </span>
                   <div>
-                    <h3 className="text-lg font-bold text-[var(--ink)]">
+                    <h3 className="text-lg font-bold leading-snug text-[var(--ink)]">
                       {m.title[lang]}
                     </h3>
                     <p className="mt-1 text-sm text-[var(--ink-muted)]">
                       {m.organization[lang]}
                     </p>
                   </div>
-                  <p className="text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                  <p className="text-sm leading-[1.85] text-[var(--ink-secondary)] sm:text-base">
                     {m.summary[lang]}
                   </p>
                 </div>
@@ -695,20 +647,23 @@ export default function App() {
         {/* CONTACT & QUICK BRIEF COMPOSER */}
         <section
           id="contact"
-          className="border-t border-[var(--border)] bg-[var(--bg-elevated)]/60 py-24 sm:py-32"
+          className="border-t border-[var(--border)] bg-[var(--bg-elevated)]/55 py-24 sm:py-32"
           aria-labelledby="contact-heading"
         >
-          <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
               <div>
                 <h2
                   id="contact-heading"
-                  className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl"
-                  style={{ textWrap: 'balance' }}
+                  className={`font-extrabold ${
+                    lang === 'ar'
+                      ? 'text-3xl leading-[1.35] sm:text-5xl'
+                      : 'text-3xl leading-tight tracking-tight sm:text-5xl'
+                  }`}
                 >
                   {portfolioData.contactSection.heading[lang]}
                 </h2>
-                <p className="mt-5 max-w-[52ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+                <p className="mt-5 max-w-[52ch] text-base leading-[1.85] text-[var(--ink-secondary)] sm:text-lg">
                   {portfolioData.contactSection.subtitle[lang]}
                 </p>
 
@@ -738,7 +693,7 @@ export default function App() {
                       href={soc.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-2)]"
                     >
                       <span>{soc.label}</span>
                       <DirectionalArrow className="h-3.5 w-3.5" />
@@ -807,7 +762,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={handleOpenEmail}
-                      className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-bold text-[var(--accent-ink)] shadow-[0_0_24px_rgba(79,139,255,0.3)] transition-opacity hover:opacity-90"
+                      className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-6 text-sm font-bold text-[var(--accent-ink)] shadow-[0_0_24px_rgba(59,130,246,0.3)] transition-opacity hover:opacity-90"
                     >
                       <Mail className="h-4 w-4" />
                       <span>{portfolioData.contactSection.sendEmail[lang]}</span>
@@ -818,7 +773,7 @@ export default function App() {
                       onClick={handleOpenWhatsapp}
                       className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--accent)]"
                     >
-                      <MessageSquare className="h-4 w-4 text-[var(--accent)]" />
+                      <MessageSquare className="h-4 w-4 text-[var(--accent-2)]" />
                       <span>{portfolioData.contactSection.sendWhatsapp[lang]}</span>
                     </button>
                   </div>
@@ -830,7 +785,7 @@ export default function App() {
       </main>
 
       <footer className="border-t border-[var(--border)] py-10 pb-24">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 text-xs text-[var(--ink-muted)] sm:flex-row lg:px-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 text-xs text-[var(--ink-muted)] sm:flex-row sm:px-6 lg:px-10">
           <p>{portfolioData.contactSection.footerNote[lang]}</p>
           <p dir="ltr" className="font-mono-measure">
             © {new Date().getFullYear()} MOSTAFA GOUDA
