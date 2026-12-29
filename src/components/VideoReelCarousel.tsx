@@ -196,20 +196,23 @@ export const VideoReelCarousel: React.FC<VideoReelCarouselProps> = ({ lang }) =>
   return (
     <section
       id="reels"
-      className="border-t border-[var(--border)] py-24 sm:py-32"
+      className="relative border-y border-white/10 bg-[#050811]/82 py-20 backdrop-blur-xl sm:py-28"
       aria-labelledby="reels-heading"
     >
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2
               id="reels-heading"
-              className="text-3xl font-bold tracking-tight sm:text-5xl"
-              style={{ textWrap: 'balance' }}
+              className={`font-extrabold text-white ${
+                lang === 'ar'
+                  ? 'text-3xl leading-[1.35] sm:text-4xl'
+                  : 'text-3xl tracking-tight sm:text-4xl'
+              }`}
             >
               {portfolioData.reelsSection.heading[lang]}
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+            <p className="mt-3 text-sm leading-[1.85] text-slate-300 sm:text-base">
               {portfolioData.reelsSection.instruction[lang]}
             </p>
           </div>
