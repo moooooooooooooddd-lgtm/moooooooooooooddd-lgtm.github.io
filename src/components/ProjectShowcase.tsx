@@ -7,7 +7,7 @@ import {
   ProjectCategory,
   ProjectItem,
 } from '../data/portfolio';
-import { SpotlightSurface } from './SpotlightSurface';
+import { TiltCard3D } from './TiltCard3D';
 
 interface ProjectShowcaseProps {
   lang: Lang;
@@ -44,7 +44,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
           <div className="max-w-2xl">
             <h2
               id="works-heading"
-              className="text-3xl font-bold tracking-tight sm:text-5xl"
+              className="text-3xl font-extrabold tracking-tight sm:text-5xl"
               style={{ textWrap: 'balance' }}
             >
               {portfolioData.projectsSection.heading[lang]}
@@ -68,10 +68,10 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setCategory(f.key)}
-                  className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                  className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
                     active
-                      ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]'
-                      : 'border-[var(--border)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)] shadow-[0_0_24px_rgba(79,139,255,0.35)]'
+                      : 'border-[var(--border)] bg-[var(--bg-elevated)]/70 text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]'
                   }`}
                 >
                   {f.label[lang]}
@@ -81,7 +81,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
           </div>
         </div>
 
-        {/* Architectural Editorial Monograph Plates */}
+        {/* 3D Perspective Tilted Spatial Monograph Plates */}
         <div className="mt-14 space-y-10">
           {filtered.map((project, idx) => {
             const isLead = idx === 0 && category === 'all';
@@ -89,12 +89,13 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
               <motion.article
                 key={project.id}
                 layout
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                viewport={{ once: true, amount: 0.18 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               >
-                <SpotlightSurface
+                <TiltCard3D
+                  maxTilt={4.5}
                   onClick={() => setSelectedProject(project)}
                   role="button"
                   tabIndex={0}
@@ -104,7 +105,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
                       setSelectedProject(project);
                     }
                   }}
-                  className={`group grid cursor-pointer grid-cols-1 gap-8 rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-all duration-300 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-plate)] sm:p-8 ${
+                  className={`group grid cursor-pointer grid-cols-1 gap-8 rounded-3xl border border-[var(--border)] bg-[var(--bg-elevated)]/90 p-5 backdrop-blur-md hover:border-[var(--accent)]/60 hover:shadow-[var(--shadow-plate)] sm:p-8 ${
                     isLead
                       ? 'lg:grid-cols-[1.35fr_1fr] lg:items-center'
                       : 'lg:grid-cols-[1fr_1.15fr] lg:items-center'
@@ -120,29 +121,32 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
                       <img
                         src={project.cover}
                         alt={project.title[lang]}
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                       />
                     </div>
                     <div className="pointer-events-none absolute inset-x-4 top-4 flex items-center justify-between">
-                      <span className="font-mono-measure rounded-full bg-[var(--bg-elevated)]/90 px-3 py-1 text-xs font-medium text-[var(--ink)] backdrop-blur-md">
+                      <span
+                        dir="ltr"
+                        className="font-mono-measure rounded-full border border-white/15 bg-black/65 px-3 py-1 text-xs font-medium text-white backdrop-blur-md"
+                      >
                         {project.year}
                       </span>
                       {project.isSample && (
-                        <span className="rounded-full bg-[var(--ink)]/80 px-3 py-1 text-[11px] font-medium text-[var(--bg)] backdrop-blur-md">
+                        <span className="rounded-full border border-white/15 bg-black/65 px-3 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md">
                           {portfolioData.projectsSection.sampleBadge[lang]}
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Editorial Monograph Text */}
+                  {/* Monograph Content */}
                   <div className="relative z-10 flex flex-col justify-between">
                     <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--accent)]">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent)]">
                         <span>{project.metrics[lang]}</span>
                       </div>
 
-                      <h3 className="mt-3 text-2xl font-bold leading-snug text-[var(--ink)] sm:text-3xl">
+                      <h3 className="mt-4 text-2xl font-extrabold leading-snug text-[var(--ink)] sm:text-3xl">
                         {project.title[lang]}
                       </h3>
 
@@ -158,7 +162,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
                         {project.stack.map((tech) => (
                           <span
                             key={tech}
-                            className="font-mono-measure rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs text-[var(--ink-secondary)]"
+                            className="font-mono-measure rounded-full border border-[var(--border)] bg-[var(--bg)]/80 px-3 py-1 text-xs text-[var(--ink-secondary)]"
                           >
                             {tech}
                           </span>
@@ -173,14 +177,14 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
                       </span>
 
                       <div
-                        className="flex items-center gap-3"
+                        className="flex items-center gap-4"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           <span>{portfolioData.projectsSection.liveDemo[lang]}</span>
@@ -189,7 +193,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
                           href={project.repoUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent)]"
                         >
                           <Github className="h-3.5 w-3.5" />
                           <span>GitHub</span>
@@ -197,7 +201,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
                       </div>
                     </div>
                   </div>
-                </SpotlightSurface>
+                </TiltCard3D>
               </motion.article>
             );
           })}
@@ -212,13 +216,13 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-lg sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-label={selectedProject.title[lang]}
           >
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
@@ -308,7 +312,7 @@ export const ProjectShowcase: React.FC<ProjectShowcaseProps> = ({ lang }) => {
                       href={selectedProject.liveUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 text-sm font-semibold text-[var(--bg)] transition-opacity hover:opacity-90"
+                      className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-opacity hover:opacity-90"
                     >
                       <ExternalLink className="h-4 w-4" />
                       <span>{portfolioData.projectsSection.liveDemo[lang]}</span>
